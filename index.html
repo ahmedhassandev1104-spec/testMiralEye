@@ -1,10 +1,448 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>test html</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiralEye</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1a1a2e;
+      line-height: 1.6;
+      background: #fff;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ── Header ── */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .header__inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+    .header__logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #4361ee;
+      letter-spacing: -0.5px;
+    }
+    .header__logo span { color: #1a1a2e; }
+    .header__nav { display: flex; align-items: center; gap: 32px; }
+    .header__nav a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #555;
+      transition: color 0.2s;
+    }
+    .header__nav a:hover { color: #4361ee; }
+    .header__cta {
+      display: inline-block;
+      padding: 10px 24px;
+      background: #4361ee;
+      color: #fff !important;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .header__cta:hover { background: #3a56d4; transform: translateY(-1px); }
+
+    /* Mobile menu toggle */
+    .header__toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .header__toggle span {
+      width: 24px;
+      height: 2px;
+      background: #1a1a2e;
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 160px 24px 100px;
+      text-align: center;
+      background: linear-gradient(160deg, #eef2ff 0%, #fff 50%, #f0f7ff 100%);
+    }
+    .hero__badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: #e8edff;
+      color: #4361ee;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 720px;
+      margin: 0 auto 20px;
+      letter-spacing: -1px;
+      color: #1a1a2e;
+    }
+    .hero h1 .highlight { color: #4361ee; }
+    .hero p {
+      font-size: 1.15rem;
+      color: #555;
+      max-width: 560px;
+      margin: 0 auto 40px;
+    }
+    .hero__actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: transform 0.15s, box-shadow 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn--primary { background: #4361ee; color: #fff; box-shadow: 0 4px 14px rgba(67, 97, 238, 0.35); }
+    .btn--primary:hover { box-shadow: 0 6px 20px rgba(67, 97, 238, 0.45); }
+    .btn--secondary { background: #fff; color: #1a1a2e; border: 2px solid #e0e0e0; }
+    .btn--secondary:hover { border-color: #4361ee; color: #4361ee; }
+
+    /* ── Features ── */
+    .features {
+      padding: 100px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .features__header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .features__header h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .features__header p {
+      color: #666;
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+    }
+    .feature-card {
+      padding: 36px 28px;
+      border-radius: 16px;
+      border: 1px solid #eee;
+      transition: box-shadow 0.25s, transform 0.2s;
+    }
+    .feature-card:hover {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      transform: translateY(-4px);
+    }
+    .feature-card__icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #eef2ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .feature-card h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .feature-card p { color: #666; font-size: 0.95rem; }
+
+    /* ── About / Info Section ── */
+    .about {
+      padding: 100px 24px;
+      background: #f8fafc;
+    }
+    .about__inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    .about__text h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .about__text p {
+      color: #555;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+    }
+    .about__visual {
+      background: linear-gradient(135deg, #4361ee 0%, #7c3aed 100%);
+      border-radius: 20px;
+      min-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 3rem;
+    }
+
+    /* ── CTA Section ── */
+    .cta {
+      padding: 100px 24px;
+      text-align: center;
+    }
+    .cta__inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 64px 40px;
+      background: linear-gradient(135deg, #4361ee 0%, #7c3aed 100%);
+      border-radius: 24px;
+      color: #fff;
+    }
+    .cta__inner h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .cta__inner p {
+      font-size: 1.05rem;
+      opacity: 0.9;
+      margin-bottom: 32px;
+    }
+    .btn--white { background: #fff; color: #4361ee; }
+    .btn--white:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); }
+
+    /* ── Footer ── */
+    .footer {
+      background: #1a1a2e;
+      color: #ccc;
+      padding: 64px 24px 32px;
+    }
+    .footer__inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+    }
+    .footer__brand h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .footer__brand h3 span { color: #4361ee; }
+    .footer__brand p { font-size: 0.9rem; line-height: 1.7; max-width: 280px; }
+    .footer__col h4 {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .footer__col ul { list-style: none; }
+    .footer__col li { margin-bottom: 10px; }
+    .footer__col a {
+      font-size: 0.9rem;
+      color: #aaa;
+      transition: color 0.2s;
+    }
+    .footer__col a:hover { color: #4361ee; }
+    .footer__bottom {
+      max-width: 1200px;
+      margin: 48px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid #2a2a3e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #777;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer__socials { display: flex; gap: 16px; }
+    .footer__socials a { color: #777; transition: color 0.2s; }
+    .footer__socials a:hover { color: #4361ee; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .header__nav { display: none; }
+      .header__toggle { display: flex; }
+      .about__inner { grid-template-columns: 1fr; }
+      .footer__inner { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .footer__inner { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<head> AHMED HASSAN TEST </head>
-<h1>WORKING ...</h1>
+
+  <!-- ════════ HEADER ════════ -->
+  <header class="header">
+    <div class="header__inner">
+      <a href="#" class="header__logo">Miral<span>Eye</span></a>
+      <nav class="header__nav">
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href="#" class="header__cta">Get Started</a>
+      </nav>
+      <button class="header__toggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ════════ HERO ════════ -->
+  <section class="hero">
+    <span class="hero__badge">Welcome to MiralEye</span>
+    <h1>See the World with <span class="highlight">Clarity</span></h1>
+    <p>MiralEye delivers powerful visual intelligence tools that help you monitor, analyze, and understand your environment like never before.</p>
+    <div class="hero__actions">
+      <a href="#features" class="btn btn--primary">Explore Features</a>
+      <a href="#about" class="btn btn--secondary">Learn More</a>
+    </div>
+  </section>
+
+  <!-- ════════ FEATURES ════════ -->
+  <section class="features" id="features">
+    <div class="features__header">
+      <h2>What We Offer</h2>
+      <p>Everything you need to gain clear, actionable insights at a glance.</p>
+    </div>
+    <div class="features__grid">
+      <div class="feature-card">
+        <div class="feature-card__icon">&#128065;</div>
+        <h3>Real-Time Monitoring</h3>
+        <p>Stay informed with live visual feeds and instant alerts so you never miss a critical moment.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">&#128202;</div>
+        <h3>Smart Analytics</h3>
+        <p>Turn raw data into meaningful insights with our advanced analytics and reporting dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">&#128274;</div>
+        <h3>Secure &amp; Private</h3>
+        <p>Your data stays protected with end-to-end encryption and strict privacy controls built in.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">&#9889;</div>
+        <h3>Lightning Fast</h3>
+        <p>Optimized for speed and performance so you get the results you need without any delay.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">&#127760;</div>
+        <h3>Global Reach</h3>
+        <p>Access your dashboard and data from anywhere in the world on any device, any time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">&#129302;</div>
+        <h3>AI-Powered</h3>
+        <p>Leverage artificial intelligence to automate detection, classification, and decision-making.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ ABOUT ════════ -->
+  <section class="about" id="about">
+    <div class="about__inner">
+      <div class="about__text">
+        <h2>Built for Clarity, Designed for You</h2>
+        <p>MiralEye was created to bridge the gap between complex visual data and actionable understanding. Whether you're overseeing operations, conducting research, or securing a location, our platform adapts to your needs.</p>
+        <p>With an intuitive interface and powerful backend, MiralEye transforms the way you see and interact with the world around you.</p>
+        <a href="#contact" class="btn btn--primary" style="margin-top: 16px;">Get in Touch</a>
+      </div>
+      <div class="about__visual">&#128064;</div>
+    </div>
+  </section>
+
+  <!-- ════════ CTA ════════ -->
+  <section class="cta" id="contact">
+    <div class="cta__inner">
+      <h2>Ready to See More?</h2>
+      <p>Join the growing community of users who trust MiralEye for their visual intelligence needs.</p>
+      <a href="#" class="btn btn--white">Get Started Free</a>
+    </div>
+  </section>
+
+  <!-- ════════ FOOTER ════════ -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <h3>Miral<span>Eye</span></h3>
+        <p>Powerful visual intelligence tools that help you monitor, analyze, and understand your environment.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; 2026 MiralEye. All rights reserved.</span>
+      <div class="footer__socials">
+        <a href="#" aria-label="Twitter">&#120143;</a>
+        <a href="#" aria-label="GitHub">&#9733;</a>
+        <a href="#" aria-label="LinkedIn">in</a>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>
